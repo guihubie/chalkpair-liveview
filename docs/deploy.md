@@ -1,6 +1,6 @@
 # Deploy na Render + Neon (planos gratuitos, sem cartão)
 
-Guia de deploy do ChalkPair. O app roda como web service gratuito da Render (imagem Docker do `Dockerfile`) e usa o Postgres gratuito da Neon. As informações das duas plataformas foram conferidas na documentação delas em 10/12/2026; a configuração do app foi conferida contra `config/runtime.exs`, `config/prod.exs` e `render.yaml`. A imagem Docker **ainda não foi construída** (não havia Docker na máquina onde o `Dockerfile` foi escrito): o primeiro deploy é o primeiro teste dela.
+Guia de deploy do ChalkPair. O app roda como web service gratuito da Render (imagem Docker do `Dockerfile`) e usa o Postgres gratuito da Neon. As informações das duas plataformas foram conferidas na documentação delas em 10/12/2026; a configuração do app foi conferida contra `config/runtime.exs`, `config/prod.exs` e `render.yaml`. Este é o mesmo caminho do deploy de produção do ChalkPair, no ar desde 10/12/2026: a imagem do `Dockerfile` é construída pela própria Render a cada push, e não é preciso ter Docker na sua máquina.
 
 ## O que cada plano gratuito oferece
 
@@ -45,10 +45,10 @@ Fontes: https://render.com/docs/free , https://neon.com/docs/introduction/plans 
 
 ### 2. Render (app)
 
-1. Suba o repositório para o GitHub (a Render faz o deploy a partir dele) e crie a conta em https://render.com entrando com o GitHub.
+1. Tenha o código num repositório seu no GitHub (um fork deste serve; a Render faz o deploy a partir dele) e crie a conta em https://render.com entrando com o GitHub.
 2. **New > Blueprint**, escolha o repositório e a branch `main`. A Render lê o `render.yaml` e pergunta os valores das variáveis marcadas como secretas (tabela abaixo). Clique em **Deploy Blueprint**.
 3. Sem Blueprint: **New > Web Service**, escolha o repositório, *Language* `Docker`, *Region* `Virginia`, *Instance Type* `Free`, *Health Check Path* `/users/log-in` e cadastre as variáveis da tabela.
-4. O primeiro build leva alguns minutos (compila o Elixir e empacota o Excalidraw). O endereço sai como `https://chalkpair.onrender.com` (ou `chalkpair-xxxx.onrender.com`).
+4. O primeiro build leva alguns minutos (compila o Elixir e empacota o Excalidraw). O endereço sai como `https://<nome-do-serviço>.onrender.com`; se o nome `chalkpair` do `render.yaml` já estiver em uso na Render, ela acrescenta um sufixo (`chalkpair-xxxx.onrender.com`). Para outro nome, troque `name:` no `render.yaml` antes de criar o Blueprint.
 
 Cada `git push` na `main` faz um novo deploy (`autoDeployTrigger: commit`). As migrações rodam sozinhas quando a release sobe (`Ecto.Migrator` em `lib/chalk_pair/application.ex`, ativo só quando `RELEASE_NAME` existe, ou seja, na release). Se uma migração falhar, o app não sobe e o erro aparece em **Logs**. O plano gratuito não tem shell nem "one-off jobs", então não há como rodar `bin/migrate` à mão: é a subida que migra. A Render guarda os dois deploys anteriores para **Rollback**.
 
@@ -102,7 +102,7 @@ Por isso o padrão em produção é `x-forwarded-for-from-right:2`: a 2ª entrad
 
 ## E-mail
 
-O provedor ainda não foi escolhido (decisão em aberto no PRD). **Na Render gratuita só funcionam provedores por API (HTTPS):** as portas SMTP 25, 465 e 587 são bloqueadas. O adaptador do Swoosh é configurado por variáveis de ambiente (`MAILER_ADAPTER`, `MAILER_API_KEY`, `MAILER_FROM`; `MAILGUN_DOMAIN` para o Mailgun). Adaptadores aceitos: resend, postmark, sendgrid, brevo, mailgun. O remetente (`MAILER_FROM`) precisa ser um endereço verificado no provedor. Sem provedor, o app usa o adaptador `Logger` e avisa na inicialização: o **link mágico** aparece nos logs da Render, o que serve só para você testar sozinha; quem lê o log consegue entrar na conta. Configure um provedor antes de convidar alguém.
+O repositório não escolhe um provedor de e-mail por você. **Na Render gratuita só funcionam provedores por API (HTTPS):** as portas SMTP 25, 465 e 587 são bloqueadas. O adaptador do Swoosh é configurado por variáveis de ambiente (`MAILER_ADAPTER`, `MAILER_API_KEY`, `MAILER_FROM`; `MAILGUN_DOMAIN` para o Mailgun). Adaptadores aceitos: resend, postmark, sendgrid, brevo, mailgun. O remetente (`MAILER_FROM`) precisa ser um endereço verificado no provedor. Sem provedor, o app usa o adaptador `Logger` e avisa na inicialização: o **link mágico** aparece nos logs da Render, o que serve só para você testar sozinha; quem lê o log consegue entrar na conta. Configure um provedor antes de convidar alguém.
 
 ## Conta da consultora
 
@@ -133,7 +133,7 @@ O servidor gera credenciais de curta duração; o token nunca vai para o navegad
 - [ ] HTTPS: `curl -I http://SEU-APP.onrender.com/` responde 301 para `https://` (a Render já redireciona) e a resposta HTTPS traz `strict-transport-security`.
 - [ ] O link mágico chega por e-mail (ou aparece em **Logs** com o adaptador `Logger`) e leva ao painel.
 - [ ] Criar um cliente no painel e abrir o link dele numa janela anônima (login do cliente).
-- [ ] Chamada de voz e vídeo entre duas redes diferentes, por exemplo Wi-Fi e 4G, como o PRD exige. Se falhar, confira as variáveis TURN.
+- [ ] Chamada de voz e vídeo entre duas redes diferentes, por exemplo Wi-Fi e 4G. Se falhar, confira as variáveis TURN.
 - [ ] Quadro: o desenho de um lado aparece do outro, com cursores e avatares; recarregar a página mantém o quadro e os próximos passos.
 - [ ] Aprovação de uma recomendação de teste: IP gravado igual ao do https://ifconfig.me, no Wi-Fi e no 4G (seção "IP da aprovação").
 - [ ] Deixar o serviço 20 minutos parado e abrir de novo: sobe em cerca de 1 minuto e o app volta a funcionar (inclusive o banco, que também dormiu).

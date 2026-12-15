@@ -72,9 +72,21 @@ mix test        # creates and migrates the test database
 mix precommit   # warnings as errors, unused deps, formatting and the full suite
 ```
 
-## Deploy
+## Deploy (free tier, no credit card)
 
-`docs/deploy.md` (in Portuguese) covers a free deploy on Render (Docker web service, blueprint in `render.yaml`) with a free Neon Postgres database, including every environment variable and a checklist.
+This is the same setup the production app runs on: a free Render web service built from the `Dockerfile`, and a free Neon Postgres database. The full guide, with every environment variable and a before/after checklist, is in `docs/deploy.md` (in Portuguese). The short version:
+
+1. **Database.** Create a Neon project in `aws-us-east-1` (the same region as Render's Virginia). Copy the **direct** connection string (host without `-pooler`).
+2. **Code.** Fork this repository.
+3. **App.** In Render, choose **New > Blueprint** and pick your fork. Render reads `render.yaml` and asks for the secret values:
+   - `DATABASE_URL`: the Neon string from step 1;
+   - `SECRET_KEY_BASE`: generate it with `mix phx.gen.secret` (Render's own generator is too short);
+   - `CONSULTANT_EMAILS`: the emails allowed to have an advisor account, comma-separated.
+4. **Email.** Render's free tier blocks SMTP, so magic links go out through an HTTP email API: set `MAILER_ADAPTER` (`resend`, `postmark`, `sendgrid`, `brevo` or `mailgun`), `MAILER_API_KEY` and a verified `MAILER_FROM`. Without a provider, the links are written to the Render logs, which is fine for testing alone but not for real clients.
+5. **Video (optional).** Create a Cloudflare TURN key and set `TURN_KEY_ID` and `TURN_KEY_API_TOKEN`. Without it, calls use STUN only, and some corporate or mobile networks may not connect.
+6. **Deploy.** Migrations run on boot, and every push to `main` deploys again. The free service sleeps after 15 minutes idle and takes about a minute to wake, so open the room a minute before the meeting.
+
+After the first deploy, follow the checklist in `docs/deploy.md`. In particular, confirm that the IP recorded on a test approval matches yours: Render doesn't document which header carries the client IP, and `CLIENT_IP_HEADER` adjusts the rule without a rebuild.
 
 ## Built with Claude Code
 
