@@ -6,6 +6,10 @@ A real-time meeting room for an independent investment advisor and her clients, 
 
 The build story, with the hard parts explained: [ChalkPair: Building a Real-Time Meeting Room in Phoenix LiveView](https://guihubie.com/blog/building-chalkpair-phoenix-liveview/).
 
+![Two browsers in the same room: the advisor types on the board, the client circles it and asks a question, and each sees the other's named cursor live](docs/screenshots/collab.gif)
+
+*The advisor's screen on the left, the client's on the right, recorded live. Each side sees the other's named cursor and every change as it happens.*
+
 ![The live room: shared whiteboard, the client's cursor, both video tiles, agenda and next steps](docs/screenshots/room-live.webp)
 
 ## Product rule
